@@ -55,7 +55,14 @@ const Robot = () => {
 
   return (
     <div className="relative h-20 w-24">
-      <img src="/robot2.png" className=" h-20 w-24" alt="Robot" />
+      <img
+        src="/robot.webp"
+        className="h-20 w-24"
+        alt="Robot"
+        width="96"
+        height="80"
+        fetchPriority="high"
+      />
       <div className="absolute flex gap-[3px] top-[29.5px] left-[63%]  -translate-x-1/2">
         <div ref={eye1Ref} className="eye w-2 h-2">
           <div ref={pupil1Ref} className="pupil rounded-full" />

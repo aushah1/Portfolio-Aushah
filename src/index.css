@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -13,8 +11,8 @@ html,
 body {
   width: 100%;
   height: 100%;
-  background-color: #000112;
-  font-family: "Space Grotesk";
+  background-color: #050505;
+  font-family: "Space Grotesk Variable", sans-serif;
   color: white;
   /* overflow-x: hidden; */
 }
@@ -23,7 +21,7 @@ body {
 .pupil {
   width: 4px;
   height: 4px;
-  background: radial-gradient(circle, #4d06dc 50%, #5189e2fd 100%);
+  background: #ffe81f;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
 }
 
@@ -31,7 +29,7 @@ body {
   content: "";
   width: 4px;
   height: 4px;
-  background: radial-gradient(circle, #00926e 30%, #019d80 70%, #00e2a2 100%);
+  background: #ffe81f;
 }
 
 .pupil::before {
@@ -112,8 +110,8 @@ body {
   .ease-custom {
     transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .hover\:shadow-blue:hover {
-    box-shadow: 0 8px 25px rgba(33, 150, 243, 0.4);
+  .hover\:shadow-gold:hover {
+    box-shadow: 0 8px 25px rgba(255, 232, 31, 0.3);
   }
   .hover\:shadow-gray:hover {
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
@@ -173,4 +171,48 @@ body {
 
 .float-animation {
   animation: float 3s ease-in-out infinite;
+}
+
+/* Star Wars headings ("Star Jedi" by Boba Fonts) */
+@font-face {
+  font-family: "Star Jedi";
+  src: url("./assets/fonts/starjedi.woff2") format("woff2");
+  font-display: swap;
+}
+
+.starwars {
+  font-family: "Star Jedi", sans-serif;
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+.swal-confirm {
+  color: #000 !important;
+}
+
+/* Stars.jsx */
+.stars-layer {
+  position: absolute;
+  inset: -30px;
+  animation: stars-drift ease-in-out infinite alternate;
+}
+
+@keyframes stars-drift {
+  from {
+    transform: translate3d(-24px, -16px, 0);
+  }
+  to {
+    transform: translate3d(24px, 16px, 0);
+  }
+}
+
+/* Floating skill cards */
+.float-card {
+  animation: float-card 2s ease-in-out infinite;
+}
+
+@keyframes float-card {
+  50% {
+    transform: translateY(-6px);
+  }
 }

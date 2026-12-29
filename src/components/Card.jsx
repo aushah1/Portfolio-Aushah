@@ -1,132 +1,42 @@
-import { useRef, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { motion, useSpring } from "framer-motion";
 
-const springValues = {
-  damping: 30,
-  stiffness: 100,
-  mass: 2,
-};
+const springValues = { damping: 30, stiffness: 100, mass: 2 };
+const rotateAmplitude = 12;
 
-export default function Card({
-  imageSrc,
-  altText = "Tilted card image",
-  captionText = "",
-  containerHeight = "300px",
-  containerWidth = "100%",
-  imageHeight = "300px",
-  imageWidth = "300px",
-  scaleOnHover = 1.1,
-  rotateAmplitude = 14,
-  showMobileWarning = true,
-  showTooltip = true,
-  overlayContent = null,
-  displayOverlayContent = false,
-}) {
-  const ref = useRef(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const rotateX = useSpring(useMotionValue(0), springValues);
-  const rotateY = useSpring(useMotionValue(0), springValues);
+// Tilted card: leans towards the mouse and grows on hover.
+export default function Card({ name, icon }) {
+  const rotateX = useSpring(0, springValues);
+  const rotateY = useSpring(0, springValues);
   const scale = useSpring(1, springValues);
-  const opacity = useSpring(0);
-  const rotateFigcaption = useSpring(0, {
-    stiffness: 350,
-    damping: 30,
-    mass: 1,
-  });
-
-  const [lastY, setLastY] = useState(0);
 
   function handleMouse(e) {
-    if (!ref.current) return;
-
-    const rect = ref.current.getBoundingClientRect();
+    const rect = e.currentTarget.getBoundingClientRect();
     const offsetX = e.clientX - rect.left - rect.width / 2;
     const offsetY = e.clientY - rect.top - rect.height / 2;
-
-    const rotationX = (offsetY / (rect.height / 2)) * -rotateAmplitude;
-    const rotationY = (offsetX / (rect.width / 2)) * rotateAmplitude;
-
-    rotateX.set(rotationX);
-    rotateY.set(rotationY);
-
-    x.set(e.clientX - rect.left);
-    y.set(e.clientY - rect.top);
-
-    const velocityY = offsetY - lastY;
-    rotateFigcaption.set(-velocityY * 0.6);
-    setLastY(offsetY);
-  }
-
-  function handleMouseEnter() {
-    scale.set(scaleOnHover);
-    opacity.set(1);
+    rotateX.set((offsetY / (rect.height / 2)) * -rotateAmplitude);
+    rotateY.set((offsetX / (rect.width / 2)) * rotateAmplitude);
   }
 
   function handleMouseLeave() {
-    opacity.set(0);
     scale.set(1);
     rotateX.set(0);
     rotateY.set(0);
-    rotateFigcaption.set(0);
   }
 
   return (
     <figure
-      ref={ref}
-      className="relative w-full h-full [perspective:800px] flex flex-col items-center justify-center"
-      style={{
-        height: containerHeight,
-        width: containerWidth,
-      }}
+      className="[perspective:800px] w-[92px] h-[96px] md:w-[130px] md:h-[130px]"
       onMouseMove={handleMouse}
-      onMouseEnter={handleMouseEnter}
+      onMouseEnter={() => scale.set(1.15)}
       onMouseLeave={handleMouseLeave}>
-      {showMobileWarning && (
-        <div className="absolute top-4 text-center text-sm block sm:hidden">
-          This effect is not optimized for mobile. Check on desktop.
-        </div>
-      )}
-
       <motion.div
-        className="relative [transform-style:preserve-3d] shadow-md shadow-white"
-        style={{
-          width: imageWidth,
-          height: imageHeight,
-          rotateX,
-          rotateY,
-          scale,
-        }}>
-        <motion.img
-          loading="lazy"
-          src={imageSrc}
-          alt={altText}
-          className="absolute top-0 left-0 object-contain rounded-md will-change-transform [transform:translateZ(0)]"
-          style={{
-            width: imageWidth,
-            height: imageHeight,
-          }}
-        />
-
-        {displayOverlayContent && overlayContent && (
-          <motion.div className="absolute top-0 left-0 z-[2] will-change-transform [transform:translateZ(30px)]">
-            {overlayContent}
-          </motion.div>
-        )}
+        className="w-full h-full [transform-style:preserve-3d] flex flex-col items-center justify-center gap-2 rounded-md bg-gradient-to-br from-zinc-600 via-zinc-900 to-black shadow-md shadow-white/40"
+        style={{ rotateX, rotateY, scale }}>
+        <img src={icon} alt="" className="w-10 h-10 md:w-14 md:h-14 [transform:translateZ(30px)]" />
+        <figcaption className="text-[11px] md:text-sm font-semibold uppercase [transform:translateZ(30px)]">
+          {name}
+        </figcaption>
       </motion.div>
-
-      {showTooltip && (
-        <motion.figcaption
-          className="pointer-events-none absolute left-0 top-0 rounded-[4px] bg-white px-[10px] py-[4px] text-[10px] text-[#1c1c1c] opacity-0 z-[3] hidden sm:block"
-          style={{
-            x,
-            y,
-            opacity,
-            rotate: rotateFigcaption,
-          }}>
-          {captionText}
-        </motion.figcaption>
-      )}
     </figure>
   );
 }

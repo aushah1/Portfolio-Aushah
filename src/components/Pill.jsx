@@ -93,8 +93,9 @@ const Pill = ({ link, img, name }) => {
               href={link}
               className="absolute w-[35px]  md:w-[35px]   rounded-full cursor-pointer transition-transform hover:scale-110"
               target="_blank"
+              aria-label={name}
               rel="noopener noreferrer">
-              <img src={img} alt="" className="w-full h-full object-cover" />
+              <img src={img} alt="" width="44" height="44" className="w-full h-full object-cover" />
             </a>
           </div>
 

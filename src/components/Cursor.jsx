@@ -87,6 +87,8 @@ const Cursor = () => {
         ? ((pos.x = e.touches[0].pageX), (pos.y = e.touches[0].pageY))
         : ((pos.x = e.clientX), (pos.y = e.clientY)),
         e.preventDefault());
+      lastMove = performance.now();
+      if (!frameId && ctx.running && lines.length) render();
     }
     function l(e) {
       1 == e.touches.length &&
@@ -102,18 +104,25 @@ const Cursor = () => {
       render());
   }
   function render() {
+    window.cancelAnimationFrame(frameId);
+    frameId = 0;
     if (ctx.running) {
       ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       ctx.globalCompositeOperation = "lighter";
-      ctx.strokeStyle = "hsla(" + Math.round(f.update()) + ",50%,50%,0.2)";
+      ctx.strokeStyle = "hsla(52, 100%, 56%, 0.2)";
       ctx.lineWidth = 1;
       for (var e, t = 0; t < E.trails; t++) {
         (e = lines[t]).update();
         e.draw();
       }
       ctx.frame++;
-      window.requestAnimationFrame(render);
+      if (performance.now() - lastMove < 2500) {
+        frameId = window.requestAnimationFrame(render);
+      } else {
+        frameId = 0;
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      }
     }
   }
   function resizeCanvas() {
@@ -123,6 +132,8 @@ const Cursor = () => {
   var ctx,
     f,
     e = 0,
+    frameId = 0,
+    lastMove = 0,
     pos = {},
     lines = [],
     E = {
@@ -165,8 +176,11 @@ const Cursor = () => {
     resizeCanvas();
   };
   useEffect(() => {
+    // A mouse trail has nothing to follow on touch screens.
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     renderCanvas();
     return () => {
+      window.cancelAnimationFrame(frameId);
       ctx.running = false;
       document.removeEventListener("mousemove", onMousemove);
       document.removeEventListener("touchstart", onMousemove);

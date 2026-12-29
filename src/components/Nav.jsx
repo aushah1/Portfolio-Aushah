@@ -96,7 +96,7 @@ export const Nav = ({ navItems, className }) => {
   return (
     <AnimatePresence mode="wait">
       <motion.div
-        layout
+        layout={window.matchMedia("(min-width: 768px)").matches}
         initial={{
           opacity: 1,
           y: -100,
@@ -146,7 +146,7 @@ export const Nav = ({ navItems, className }) => {
                 href={navItem.link}
                 className={cn(
                   "relative dark:text-neutral-50 items-center flex space-x-1 text-neutral-600 dark:hover:text-neutral-300 hover:text-neutral-500",
-                  isActive ? "text-blue-400" : ""
+                  isActive ? "text-[#ffe81f]" : ""
                 )}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}>
@@ -160,7 +160,7 @@ export const Nav = ({ navItems, className }) => {
                   {navItem.name}
                   {isActive && (
                     <motion.span
-                      className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-400"
+                      className="absolute bottom-0 left-0 w-full h-0.5 bg-[#ffe81f]"
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
                       transition={{ duration: 0.3, ease: "easeOut" }}
@@ -176,6 +176,8 @@ export const Nav = ({ navItems, className }) => {
         <motion.button
           className="sm:hidden p-2 text-white relative z-50"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMenuOpen}
           variants={buttonVariants}
           animate={isMenuOpen ? "open" : "closed"}>
           <motion.svg
@@ -235,7 +237,7 @@ export const Nav = ({ navItems, className }) => {
                       className={cn(
                         "text-2xl font-medium w-full text-center py-4 rounded-xl",
                         isActive
-                          ? "text-blue-400 bg-white/5"
+                          ? "text-[#ffe81f] bg-white/5"
                           : "text-white hover:bg-white/5"
                       )}
                       variants={itemVariants}
@@ -244,7 +246,7 @@ export const Nav = ({ navItems, className }) => {
                       {navItem.name}
                       {isActive && (
                         <motion.div
-                          className="absolute inset-0 border-2 border-blue-400 rounded-xl"
+                          className="absolute inset-0 border-2 border-[#ffe81f] rounded-xl"
                           layoutId="mobile-active-border"
                           transition={{
                             type: "spring",

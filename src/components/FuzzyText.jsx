@@ -15,11 +15,14 @@ const FuzzyText = ({
   useEffect(() => {
     let animationFrameId;
     let isCancelled = false;
+    let observer;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     const init = async () => {
       if (document.fonts?.ready) {
+        if (fontFamily !== "inherit")
+          await document.fonts.load(`${fontWeight} 40px ${fontFamily}`);
         await document.fonts.ready;
       }
       if (isCancelled) return;
@@ -90,6 +93,7 @@ const FuzzyText = ({
       const interactiveBottom = interactiveTop + tightHeight;
 
       let isHovering = false;
+      let visible = false;
       const fuzzRange = 30;
 
       const run = () => {
@@ -115,10 +119,15 @@ const FuzzyText = ({
             1
           );
         }
-        animationFrameId = window.requestAnimationFrame(run);
+        if (visible) animationFrameId = window.requestAnimationFrame(run);
       };
 
-      run();
+      observer = new IntersectionObserver(([entry]) => {
+        window.cancelAnimationFrame(animationFrameId);
+        visible = entry.isIntersecting;
+        run();
+      });
+      observer.observe(canvas);
 
       const isInsideTextArea = (x, y) => {
         return (
@@ -181,6 +190,7 @@ const FuzzyText = ({
 
     return () => {
       isCancelled = true;
+      observer?.disconnect();
       window.cancelAnimationFrame(animationFrameId);
       if (canvas && canvas.cleanupFuzzyText) {
         canvas.cleanupFuzzyText();

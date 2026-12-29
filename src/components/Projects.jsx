@@ -1,28 +1,18 @@
 import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "@studio-freight/lenis";
 
 const Projects = () => {
   const stickySectionRef = useRef(null);
   const countContainerRef = useRef(null);
-  const lenisRef = useRef(null);
   const observerRef = useRef(null);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
-    lenisRef.current = new Lenis();
-    lenisRef.current.on("scroll", ScrollTrigger.update);
-
-    gsap.ticker.add((time) => {
-      lenisRef.current.raf(time * 1000);
-    });
-    gsap.ticker.lagSmoothing(0);
-
     let totalCards = 5;
-    const stickyHeight = window.innerHeight * (totalCards + 2);
-    const cards = Array.from(document.querySelectorAll(".card"));
+    const stickyHeight = window.innerHeight * totalCards;
+    const cards = Array.from(document.querySelectorAll(".project-card"));
 
     const scrollTrigger = ScrollTrigger.create({
       trigger: stickySectionRef.current,
@@ -52,8 +42,6 @@ const Projects = () => {
       scrollTrigger.kill();
       observerRef.current.disconnect();
       window.removeEventListener("resize", resizeHandler);
-      lenisRef.current.destroy();
-      gsap.ticker.remove(() => lenisRef.current.raf());
     };
   }, []);
 
@@ -64,7 +52,7 @@ const Projects = () => {
   };
 
   const positionCards = (progress = 0) => {
-    const totalCards = document.querySelectorAll(".card").length;
+    const totalCards = document.querySelectorAll(".project-card").length;
     const radius = getRadius();
     let arcAngle;
     if (window.innerWidth >= 1200) {
@@ -75,10 +63,10 @@ const Projects = () => {
       arcAngle = Math.PI * 0.4;
     }
     const startAngle = Math.PI / 2 - arcAngle / 2;
-    const totalTravel = 1 + totalCards / 5;
-    const adjustedProgress = (progress * totalTravel - 1) * 0.75;
+    // Start with the first card nearly in view, so there is no empty scrolling.
+    const adjustedProgress = progress - 0.4;
 
-    document.querySelectorAll(".card").forEach((card, i) => {
+    document.querySelectorAll(".project-card").forEach((card, i) => {
       const normalizedProgress = (totalCards - 1 - i) / totalCards;
       const cardProgress = normalizedProgress + adjustedProgress;
       const angle = startAngle + arcAngle * cardProgress;
@@ -99,9 +87,10 @@ const Projects = () => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         const currentCardIndex = Array.from(
-          document.querySelectorAll(".card"),
+          document.querySelectorAll(".project-card"),
         ).indexOf(entry.target);
-        const targetY = -(currentCardIndex + 1) * 150;
+        const targetY =
+          -(currentCardIndex + 1) * (window.innerWidth < 768 ? 90 : 150);
 
         gsap.to(document.querySelector(".count-container"), {
           y: targetY,
@@ -115,7 +104,7 @@ const Projects = () => {
 
   const projectsData = [
     {
-      image: "project1.png",
+      image: "project1.webp",
       name: "Capstone",
       description:
         "A browser based cloud development environment inspired by modern IDEs. It features an AI powered chat assistant, integrated terminal, file explorer, code editor, and live preview, allowing developers to write, execute, and manage projects seamlessly from a single workspace.",
@@ -123,7 +112,7 @@ const Projects = () => {
       githubLink: "https://github.com/aushah1/capstone",
     },
     {
-      image: "project2.png",
+      image: "project2.webp",
       name: "AI Combat",
       description:
         "An interactive AI comparison platform where users submit a single prompt and two different AI models generate responses simultaneously. A third AI model then acts as an impartial judge, evaluating both responses for accuracy, reasoning, clarity, and relevance. It assigns detailed scores to each model, declares the winner, and helps users compare the strengths and weaknesses of different AI models in a fair and engaging way.",
@@ -131,7 +120,7 @@ const Projects = () => {
       githubLink: "https://github.com/aushah1/Ai-battle-arena",
     },
     {
-      image: "project3.png",
+      image: "project3.webp",
       name: "Patreon",
       description:
         "A full stack creator support platform where fans can financially support their favorite creators through secure contributions. It includes user authentication, creator profiles, supporter management, and a clean dashboard for tracking donations and engagement.",
@@ -139,7 +128,7 @@ const Projects = () => {
       githubLink: "https://github.com/aushah1/FundAura",
     },
     {
-      image: "project4.png",
+      image: "project4.webp",
       name: "Secukey",
       description:
         "A secure password manager built to safely store and organize login credentials in one place. It provides encrypted password storage, quick search functionality, an intuitive interface, and easy access to saved credentials while prioritizing user security and convenience.",
@@ -147,7 +136,7 @@ const Projects = () => {
       githubLink: "https://github.com/aushah1/SecuKey",
     },
     {
-      image: "project5.png",
+      image: "project5.webp",
       name: "Chess",
       description:
         "A real time multiplayer chess application that allows players to compete online with synchronized gameplay and smooth interactions. It features live move updates, game state synchronization, responsive design, and an engaging interface for a seamless multiplayer chess experience.",
@@ -162,20 +151,20 @@ const Projects = () => {
       className="steps relative w-full h-screen overflow-hidden"
       ref={stickySectionRef}>
       <div className="step-counter absolute flex flex-col my-8 mx-3 md:mx-8">
-        <div className="counter-title relative w-[1200px] h-[150px] clip-path-polygon overflow-hidden">
-          <h1 className="relative text-white uppercase font-black text-[80px] md:text-[150px] leading-none tracking-tighter will-change-transform">
-            Project
+        <div className="counter-title relative w-[1200px] h-[90px] md:h-[150px] clip-path-polygon overflow-hidden">
+          <h1 className="relative starwars text-[#ffe81f] text-[52px] md:text-[110px] leading-none will-change-transform">
+            project
           </h1>
         </div>
-        <div className="count relative top-0 w-[1200px] h-[150px] clip-path-polygon overflow-hidden">
+        <div className="count relative top-0 w-[1200px] h-[90px] md:h-[150px] clip-path-polygon overflow-hidden">
           <div className="count-container relative" ref={countContainerRef}>
-            <h1 className="empty h-[150px] flex items-center text-white uppercase font-black text-[150px] leading-none tracking-tighter opacity-50">
+            <h1 className="empty h-[90px] md:h-[150px] flex items-center text-white uppercase font-black text-[90px] md:text-[150px] leading-none tracking-tighter opacity-50">
               00
             </h1>
             {[1, 2, 3, 4, 5].map((num) => (
               <h1
                 key={num}
-                className="h-[150px] flex items-center text-white uppercase font-black text-[150px] leading-none tracking-tighter">
+                className="h-[90px] md:h-[150px] flex items-center text-white uppercase font-black text-[90px] md:text-[150px] leading-none tracking-tighter">
                 {num.toString().padStart(2, "0")}
               </h1>
             ))}
@@ -183,15 +172,19 @@ const Projects = () => {
         </div>
       </div>
 
-      <div className="cards absolute lg:top-[10%] top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150vw] h-[600px] will-change-transform">
+      <div className="cards absolute lg:top-[10%] top-[30%] md:top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150vw] h-[600px] will-change-transform">
         {projectsData.map((project, i) => (
           <div
             key={i}
-            className="card absolute w-[450px] h-[350px] sm:w-[600px] sm:h-[400px] lg:w-[741px] lg:h-[550px] md:w-[650px] md:h-[480px] top-[60%] left-1/2 -translate-x-[250px] flex flex-col justify-center items-center gap-4 will-change-transform">
+            className="project-card absolute w-[86vw] h-[440px] -ml-[43vw] sm:w-[600px] sm:h-[400px] sm:-ml-[300px] md:w-[650px] md:h-[480px] md:-ml-[325px] lg:w-[741px] lg:h-[550px] lg:-ml-[370px] top-[60%] left-1/2 flex flex-col justify-center items-center gap-4 will-change-transform">
             <div className="card-img outline outline-1 outline-white outline-offset-[10px] relative overflow-hidden rounded-lg group">
               <img
                 src={project.image}
+                srcSet={`${project.image.replace(".webp", "-640.webp")} 640w, ${project.image} 1280w`}
+                sizes="(min-width: 1024px) 741px, (min-width: 768px) 650px, 86vw"
                 alt={project.name}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover transition-all duration-500 ease-custom rounded-xl"
               />
               <div className="card-overlay hidden absolute inset-0 lg:flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -200,17 +193,17 @@ const Projects = () => {
                     {project.demoLink && project.demoLink !== "#" ? (
                       <a
                         href={project.demoLink}
-                        className="demo-btn px-6 py-4 rounded-full font-semibold text-white backdrop-blur-sm border-2 border-slate-700 transition-all duration-400 scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100 hover:scale-105 hover:shadow-blue">
+                        className="demo-btn px-6 py-4 rounded-full font-semibold text-white backdrop-blur-sm border-2 border-[#ffe81f]/50 transition-all duration-400 scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100 hover:scale-105 hover:shadow-gold">
                         View Site
                       </a>
                     ) : (
-                      <span className="text-sm cursor-not-allowed px-6 py-4 rounded-full font-semibold text-white border-2 border-slate-700 bg-black/30 scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100">
+                      <span className="text-sm cursor-not-allowed px-6 py-4 rounded-full font-semibold text-white border-2 border-[#ffe81f]/50 bg-black/30 scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100">
                         No Live Demo
                       </span>
                     )}
                     <a
                       href={project.githubLink}
-                      className="github-btn px-6 py-4 rounded-full font-semibold text-white backdrop-blur-sm border-2 border-slate-700 transition-all duration-400 scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100 hover:scale-105 hover:shadow-blue">
+                      className="github-btn px-6 py-4 rounded-full font-semibold text-white backdrop-blur-sm border-2 border-[#ffe81f]/50 transition-all duration-400 scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100 hover:scale-105 hover:shadow-gold">
                       GitHub
                     </a>
                   </div>
@@ -219,8 +212,8 @@ const Projects = () => {
             </div>
 
             <div className="details flex text-white flex-col gap-5 justify-center items-center">
-              <h3 className="text-white text-xl font-bold">{project.name}</h3>
-              <p className="text-sm text-gray-300 text-center">
+              <h2 className="text-white text-xl font-bold">{project.name}</h2>
+              <p className="text-sm text-gray-300 text-center line-clamp-5 md:line-clamp-none">
                 {project.description}
               </p>
               <div className="button-container flex flex-col gap-2 items-center lg:hidden ">
@@ -229,17 +222,17 @@ const Projects = () => {
                     <a
                       href={project.demoLink}
                       target="_blank"
-                      className="demo-btn px-10 py-4 rounded-full font-semibold text-white backdrop-blur-sm border-2 border-slate-700 transition-all duration-400 hover:scale-105 hover:shadow-blue">
+                      className="demo-btn px-6 py-3 md:px-10 md:py-4 rounded-full font-semibold text-white backdrop-blur-sm border-2 border-[#ffe81f]/50 transition-all duration-400 hover:scale-105 hover:shadow-gold">
                       View Site
                     </a>
                   ) : (
-                    <span className="text-sm cursor-not-allowed  px-10 py-4 rounded-full font-semibold text-white border-2 border-slate-700 bg-black/30">
+                    <span className="text-sm cursor-not-allowed  px-6 py-3 md:px-10 md:py-4 rounded-full font-semibold text-white border-2 border-[#ffe81f]/50 bg-black/30">
                       No Live Demo
                     </span>
                   )}
                   <a
                     href={project.githubLink}
-                    className="github-btn px-10 py-4 rounded-full font-semibold text-white backdrop-blur-sm border-2 border-slate-700 transition-all duration-400 hover:scale-105 hover:shadow-blue">
+                    className="github-btn px-6 py-3 md:px-10 md:py-4 rounded-full font-semibold text-white backdrop-blur-sm border-2 border-[#ffe81f]/50 transition-all duration-400 hover:scale-105 hover:shadow-gold">
                     GitHub
                   </a>
                 </div>

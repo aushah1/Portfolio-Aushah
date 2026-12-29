@@ -104,7 +104,7 @@ const Particles = ({
     const renderer = new Renderer({
       depth: false,
       alpha: true,
-      dpr: Math.min(window.devicePixelRatio, 2),
+      dpr: isMobile ? 1 : Math.min(window.devicePixelRatio, 1.5),
     });
     rendererRef.current = renderer;
     const gl = renderer.gl;
@@ -198,7 +198,8 @@ const Particles = ({
     let lastTime = 0;
     const animate = (time) => {
       frameId = requestAnimationFrame(animate);
-      const delta = time - lastTime;
+      // The stars drift slowly, so 30 frames a second is enough.
+      if (time - lastTime < 32) return;
       lastTime = time;
 
       program.uniforms.uTime.value = time * 0.001 * speed;
@@ -211,7 +212,7 @@ const Particles = ({
       if (!disableRotation) {
         mesh.rotation.x = Math.sin(time * 0.0002) * 0.1;
         mesh.rotation.y = Math.cos(time * 0.0003) * 0.15;
-        mesh.rotation.z += 0.0005 * speed;
+        mesh.rotation.z += 0.001 * speed;
       }
 
       renderer.render({ scene: mesh, camera });

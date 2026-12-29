@@ -2,12 +2,9 @@ import { useEffect, useRef, useState } from "react";
 
 const Text = ({
   text = "Compressa",
-  fontFamily = "Amstelvar VF",
-  fontUrl = "https://mdn.github.io/shared-assets/fonts/variable-fonts/AmstelvarAlpha-VF.woff2",
+  fontFamily = "Star Jedi",
 
-  width = true,
   weight = true,
-  italic = true,
   alpha = false,
 
   flex = true,
@@ -78,7 +75,11 @@ const Text = ({
       containerRef.current.getBoundingClientRect();
 
     let newFontSize = containerW / (chars.length / sizeDivisor);
-    newFontSize = Math.min(Math.max(newFontSize, minFontSize), maxFontSize);
+    newFontSize = Math.min(
+      Math.max(newFontSize, minFontSize),
+      maxFontSize,
+      containerW / (chars.length * 0.9)
+    );
 
     setFontSize(newFontSize);
     setScaleY(1);
@@ -128,34 +129,34 @@ const Text = ({
             return Math.max(minVal, val + minVal);
           };
 
-         const wdth = width ? Math.floor(getAttr(d, 90, 130)) : 100;   //  (d, 5, 200)
-const wght = weight ? Math.floor(getAttr(d, 350, 700)) : 400; //  (d, 100, 900)
-          const italVal = italic ? getAttr(d, 0, 1).toFixed(2) : 0;
           const alphaVal = alpha ? getAttr(d, 0, 1).toFixed(2) : 1;
+          // Letters near the pointer grow and lift.
+          const grow = weight ? Math.max(0, 1 - d / maxDist) : 0;
 
           span.style.opacity = alphaVal;
-          span.style.fontVariationSettings = `'wght' ${wght}, 'wdth' ${wdth}, 'ital' ${italVal}`;
+          span.style.transform = `translateY(${-8 * grow}px) scale(${1 + 0.12 * grow})`;
         });
       }
 
       rafId = requestAnimationFrame(animate);
     };
 
-    animate();
-    return () => cancelAnimationFrame(rafId);
-  }, [width, weight, italic, alpha, chars.length]);
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(rafId);
+      if (entry.isIntersecting) animate();
+    });
+    observer.observe(containerRef.current);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(rafId);
+    };
+  }, [weight, alpha, chars.length]);
 
   return (
     <div
       ref={containerRef}
       className="relative w-full h-full overflow-hidden bg-transparent">
       <style>{`
-       @font-face {
-    font-family: '${fontFamily}';
-    src: url('${fontUrl}') format('woff2-variations');
-    font-weight: 100 900;
-    font-style: normal;
-  }
         .stroke span {
           position: relative;
           color: ${textColor};
@@ -176,7 +177,7 @@ const wght = weight ? Math.floor(getAttr(d, 350, 700)) : 400; //  (d, 100, 900)
         ref={titleRef}
         className={`text-pressure-title ${className} ${
           flex ? "flex justify-between" : ""
-        } ${stroke ? "stroke" : ""} uppercase text-center`}
+        } ${stroke ? "stroke" : ""} lowercase text-center py-3`}
         style={{
           fontFamily,
           fontSize: fontSize,
@@ -184,7 +185,7 @@ const wght = weight ? Math.floor(getAttr(d, 350, 700)) : 400; //  (d, 100, 900)
           transform: `scale(1, ${scaleY})`,
           transformOrigin: "center top",
           margin: 0,
-          fontWeight: 100,
+          fontWeight: 400,
           color: stroke ? undefined : textColor,
         }}>
         {chars.map((char, i) => (
@@ -192,7 +193,7 @@ const wght = weight ? Math.floor(getAttr(d, 350, 700)) : 400; //  (d, 100, 900)
             key={i}
             ref={(el) => (spansRef.current[i] = el)}
             data-char={char}
-            className="inline-block">
+            className="inline-block whitespace-pre">
             {char}
           </span>
         ))}

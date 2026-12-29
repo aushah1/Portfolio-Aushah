@@ -1,6 +1,12 @@
 import React from "react";
 import Text from "./Text";
-import Swal from "sweetalert2";
+
+const swalTheme = {
+  background: "#111",
+  color: "#fff",
+  confirmButtonColor: "#ffe81f",
+  customClass: { confirmButton: "swal-confirm" },
+};
 
 const Contact = () => {
   const [result, setResult] = React.useState("");
@@ -20,13 +26,14 @@ const Contact = () => {
     });
 
     const data = await response.json();
+    const { default: Swal } = await import("sweetalert2");
 
     if (data.success) {
       setResult("Form Submitted Successfully");
-      Swal.fire("Success!", "Your message has been sent.", "success");
+      Swal.fire({ title: "Success!", text: "Your message has been sent.", icon: "success", ...swalTheme });
       event.target.reset();
     } else {
-      Swal.fire("Error!", data.message || "Something went wrong.", "error");
+      Swal.fire({ title: "Error!", text: data.message || "Something went wrong.", icon: "error", ...swalTheme });
       setResult(data.message);
     }
 
@@ -37,24 +44,23 @@ const Contact = () => {
     <div id="contact" className="container mx-auto text-white">
       <h1 className="relative h-[100px]">
         <Text
-          text="CONTACT"
+          text="contact"
           flex={false}
           alpha={false}
           stroke={false}
-          width={true}
           weight={true}
-          italic={true}
-          textColor="#ffffff"
+          textColor="#ffe81f"
           strokeColor="#ff0000"
           minFontSize={12}
         />
       </h1>
-      <div className="form mx-auto lg:w-1/2 w-[90%] border border-white p-4 rounded-2xl mt-10">
+      <div className="form mx-auto lg:w-1/2 w-[90%] border border-[#ffe81f]/50 p-4 rounded-2xl mt-10">
         <form onSubmit={onSubmit} className="w-full p-5 md:p-10" id="form">
           <p className="text-gray-100 font-bold text-xl mb-2">Let's connect!</p>
           <input
             type="text"
             id="name"
+            aria-label="Your name"
             placeholder="Your Name ..."
             name="name"
             required
@@ -63,6 +69,7 @@ const Contact = () => {
           <input
             type="email"
             id="email"
+            aria-label="Your email"
             placeholder="Your Email ..."
             name="email"
             required
@@ -72,6 +79,7 @@ const Contact = () => {
             name="message"
             required
             id="textarea"
+            aria-label="Your message"
             cols="30"
             rows="4"
             placeholder="Your Message ..."

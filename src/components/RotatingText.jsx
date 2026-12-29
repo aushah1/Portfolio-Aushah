@@ -164,7 +164,7 @@ const RotatingText = forwardRef((props, ref) => {
         mainClassName,
       )}
       {...rest}
-      layout
+      layout={window.matchMedia("(min-width: 768px)").matches}
       transition={transition}>
       {/* Screen-reader only text */}
       {/* <span className="sr-only">{texts[currentTextIndex]}</span> */}
@@ -178,7 +178,7 @@ const RotatingText = forwardRef((props, ref) => {
               ? "flex flex-col w-full"
               : "flex flex-wrap whitespace-pre-wrap relative",
           )}
-          layout
+          layout={window.matchMedia("(min-width: 768px)").matches}
           aria-hidden="true">
           {elements.map((wordObj, wordIndex, array) => {
             const previousCharsCount = array
