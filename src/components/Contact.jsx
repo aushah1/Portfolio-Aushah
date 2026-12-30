@@ -1,5 +1,16 @@
 import React from "react";
 import Text from "./Text";
+import { FaGithub, FaLinkedin, FaFileAlt } from "react-icons/fa";
+
+const links = [
+  { name: "GitHub", Icon: FaGithub, href: "https://github.com/aushah1" },
+  { name: "LinkedIn", Icon: FaLinkedin, href: "https://www.linkedin.com/in/aushahgw" },
+  {
+    name: "Resume",
+    Icon: FaFileAlt,
+    href: "https://drive.google.com/file/d/1wJEfsSgbri8D6bMxQGU2fjiLFTehiK40/view?usp=sharing",
+  },
+];
 
 const swalTheme = {
   background: "#111",
@@ -97,6 +108,19 @@ const Contact = () => {
           </button>
           <p className="text-center text-gray-400 mt-2">{result}</p>
         </form>
+      </div>
+      <div className="flex flex-wrap justify-center gap-4 mt-8 px-4">
+        {links.map((link) => (
+          <a
+            key={link.name}
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 rounded-full border border-[#ffe81f]/50 bg-black/60 px-5 py-3 font-semibold transition-all hover:-translate-y-1 hover:border-[#ffe81f] hover:text-[#ffe81f] hover:shadow-gold">
+            <link.Icon className="text-xl" aria-hidden="true" />
+            {link.name}
+          </a>
+        ))}
       </div>
     </div>
   );

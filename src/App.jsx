@@ -1,8 +1,18 @@
-import { lazy, startTransition, Suspense, useEffect, useState } from "react";
+import {
+  lazy,
+  startTransition,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import "./App.css";
 import About from "./components/About";
 import { Nav } from "./components/Nav";
 import Stars from "./components/Stars";
+import { projects } from "./data/projects";
+import { viewTransition } from "./lib/viewTransition";
 import Lenis from "@studio-freight/lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -10,23 +20,56 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 // Decorative effects are loaded after the content has appeared.
 const Particles = lazy(() => import("./components/Particles"));
 const Cursor = lazy(() => import("./components/Cursor"));
+const loadProjectPage = () => import("./components/ProjectPage");
+const ProjectPage = lazy(loadProjectPage);
 
 // Sections below the first screen are built one at a time, so the browser
 // never freezes while building the whole page at once.
 const loaders = [
   () => import("./components/Skills"),
   () => import("./components/Projects"),
+  () => import("./components/Achievements"),
   () => import("./components/Contact"),
   () => import("./components/Footer"),
 ];
-const [Skills, Projects, Contact, Footer] = loaders.map((load) => lazy(load));
+const [Skills, Projects, Achievements, Contact, Footer] = loaders.map((load) => lazy(load));
 
 // Phones get the CSS stars; computers with a mouse get the 3D ones.
 const isDesktop = window.matchMedia(
   "(min-width: 768px) and (pointer: fine)"
 ).matches;
 
+// Project pages have their own address: #/project/<name>
+const slugFromHash = () => {
+  const slug = window.location.hash.match(/^#\/project\/([\w-]+)/)?.[1];
+  return projects.some((p) => p.slug === slug) ? slug : null;
+};
+const sectionFromHash = () =>
+  /^#[\w-]+$/.test(window.location.hash)
+    ? document.querySelector(window.location.hash)
+    : null;
+
+const ProjectDetails = ({ slug, onNext, onBack }) => {
+  const i = projects.findIndex((p) => p.slug === slug);
+  const next = projects[(i + 1) % projects.length];
+  return (
+    <ProjectPage
+      key={slug}
+      project={projects[i]}
+      number={String(i + 1).padStart(2, "0")}
+      nextProject={next}
+      onNext={() => onNext(next.slug)}
+      onBack={onBack}
+    />
+  );
+};
+
 function App() {
+  const [slug, setSlug] = useState(slugFromHash);
+  const lenisRef = useRef(null);
+  // Where to scroll after the page changes.
+  const scrollTarget = useRef(null);
+  const shownSlug = useRef(slug);
   const [effects, setEffects] = useState(false);
   const [sections, setSections] = useState(0);
   // Phones build the lower sections on the first touch or scroll (or after
@@ -52,8 +95,7 @@ function App() {
     if (sections < loaders.length) return;
     // Everything exists now, so measure the scroll animations again.
     ScrollTrigger.refresh();
-    if (window.location.hash)
-      document.querySelector(window.location.hash)?.scrollIntoView();
+    sectionFromHash()?.scrollIntoView();
   }, [sections]);
 
   useEffect(() => {
@@ -72,6 +114,77 @@ function App() {
       clearTimeout(timer);
     };
   }, [wanted, sections]);
+
+  const scrollNow = useCallback((top) => {
+    lenisRef.current?.resize();
+    if (lenisRef.current)
+      lenisRef.current.scrollTo(top, { immediate: true, force: true });
+    else window.scrollTo(0, top);
+  }, []);
+
+  // The browser's own Back and Forward buttons.
+  useEffect(() => {
+    const onPop = () => {
+      const next = slugFromHash();
+      if (!next && shownSlug.current) {
+        scrollTarget.current ??= window.history.state?.y ?? null;
+        setWanted(true);
+      }
+      setSlug(next);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  // After switching between the home page and a project, set the scroll.
+  useEffect(() => {
+    shownSlug.current = slug;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const target = scrollTarget.current;
+        if (slug) return scrollNow(0);
+        if (target === null) return;
+        ScrollTrigger.refresh();
+        if (target === "projects") {
+          const section = document.getElementById("projects");
+          if (!section) return;
+          scrollNow(section.getBoundingClientRect().top + window.scrollY);
+        } else scrollNow(target);
+        scrollTarget.current = null;
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [slug, sections, scrollNow]);
+
+  const openProject = useCallback((next) => {
+    loadProjectPage().then(() =>
+      viewTransition(() => {
+        // Remember the spot on the home page, so Back returns to it.
+        window.history.scrollRestoration = "manual";
+        window.history.replaceState({ y: window.scrollY }, "");
+        window.history.pushState({ fromHome: true }, "", `#/project/${next}`);
+        setSlug(next);
+      })
+    );
+  }, []);
+
+  const nextProject = useCallback((next) => {
+    viewTransition(() => {
+      window.history.replaceState(window.history.state, "", `#/project/${next}`);
+      setSlug(next);
+    });
+  }, []);
+
+  const goBack = useCallback(() => {
+    viewTransition(() => {
+      if (window.history.state?.fromHome) return window.history.back();
+      // Opened directly from a link: go to the projects on the home page.
+      window.history.replaceState(null, "", window.location.pathname);
+      scrollTarget.current = "projects";
+      setWanted(true);
+      setSlug(null);
+    });
+  }, []);
 
   useEffect(() => {
     let timer;
@@ -92,6 +205,7 @@ function App() {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smooth: true,
     });
+    lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const raf = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
@@ -106,6 +220,7 @@ function App() {
       observer.disconnect();
       gsap.ticker.remove(raf);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
   const navItems = [
@@ -126,6 +241,11 @@ function App() {
       name: "Projects",
       link: "#projects",
       icon: "/project.gif",
+    },
+    {
+      id: 5,
+      name: "Achievements",
+      link: "#achievements",
     },
     {
       id: 4,
@@ -161,22 +281,34 @@ function App() {
             <Cursor />
           </Suspense>
         )}
-        <Nav navItems={navItems} />
-        <main>
-          <About />
+        {slug ? (
           <Suspense fallback={null}>
-            {sections > 0 && <Skills />}
+            <ProjectDetails slug={slug} onNext={nextProject} onBack={goBack} />
           </Suspense>
-          <Suspense fallback={null}>
-            {sections > 1 && <Projects />}
-          </Suspense>
-          <Suspense fallback={null}>
-            {sections > 2 && <Contact />}
-          </Suspense>
-        </main>
-        <Suspense fallback={null}>
-          {sections > 3 && <Footer />}
-        </Suspense>
+        ) : (
+          // One wrapper, so scroll pinning cannot confuse React on removal.
+          <div>
+            <Nav navItems={navItems} />
+            <main>
+              <About />
+              <Suspense fallback={null}>
+                {sections > 0 && <Skills />}
+              </Suspense>
+              <Suspense fallback={null}>
+                {sections > 1 && <Projects onOpen={openProject} />}
+              </Suspense>
+              <Suspense fallback={null}>
+                {sections > 2 && <Achievements />}
+              </Suspense>
+              <Suspense fallback={null}>
+                {sections > 3 && <Contact />}
+              </Suspense>
+            </main>
+            <Suspense fallback={null}>
+              {sections > 4 && <Footer />}
+            </Suspense>
+          </div>
+        )}
       </div>
     </div>
   );

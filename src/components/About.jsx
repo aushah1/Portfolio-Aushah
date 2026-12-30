@@ -1,7 +1,6 @@
 import React from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Name from "./Name";
-import Pill from "./Pill";
 import RotatingText from "./RotatingText";
 import CircularText from "./CircularText";
 
@@ -116,37 +115,6 @@ const About = () => {
             impact.
           </motion.p>
         </motion.div>
-        <div className="flex flex-col gap-4">
-          <p className="text-base text-gray-400 uppercase tracking-wide px-4">
-            Connect with me
-          </p>
-
-          <motion.div
-            className="flex gap-6 p-6"
-            variants={{
-              hidden: { opacity: 0 },
-              visible: { opacity: 1, transition: { delay: 0.5 } },
-            }}>
-            <Pill
-              img="/github-icon.webp"
-              link="https://github.com/aushah1"
-              hoverEffect="jump"
-              name="Github"
-            />
-            <Pill
-              img="/linkedin-icon.webp"
-              link="https://www.linkedin.com/in/aushahgw"
-              hoverEffect="jump"
-              name="Linkedin"
-            />
-            <Pill
-              img="/resume-icon.webp"
-              link="https://drive.google.com/file/d/1wJEfsSgbri8D6bMxQGU2fjiLFTehiK40/view?usp=sharing"
-              hoverEffect="jump"
-              name="Resume"
-            />
-          </motion.div>
-        </div>
       </motion.div>
 
       {/* Right Column */}

@@ -137,7 +137,7 @@ export const Nav = ({ navItems, className }) => {
         </motion.div>
 
         {/* Desktop Navigation Items */}
-        <div className="hidden sm:flex items-center space-x-4">
+        <div className="hidden md:flex items-center space-x-4">
           {navItems.map((navItem) => {
             const isActive = currentPath === navItem.link;
             return (
@@ -174,7 +174,7 @@ export const Nav = ({ navItems, className }) => {
 
         {/* Mobile Menu Button */}
         <motion.button
-          className="sm:hidden p-2 text-white relative z-50"
+          className="md:hidden p-2 text-white relative z-50"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={isMenuOpen}
